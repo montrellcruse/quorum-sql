@@ -29,7 +29,7 @@
     "@opentelemetry/resources": "^2.12.1",
     "@opentelemetry/sdk-node": "^0.223.2",
     "@opentelemetry/semantic-conventions": "^1.45.0",
-    "@sentry/node": "^11.16.0",
+    "@sentry/node": "^11.20.0",
     "bcrypt": "^6.0.0",
     "fastify": "^5.12.8",
     "jose": "^6.2.18",
@@ -41,15 +41,15 @@
   "devDependencies": {
     "@eslint/js": "^9.39.2",
     "@types/bcrypt": "^6.0.0",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/opossum": "^8.1.9",
     "@types/pg": "^8.23.1",
-    "@vitest/coverage-v8": "^5.1.0",
-    "eslint": "^10.15.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
     "globals": "^17.14.0",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.73.0",
+    "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.1"
   },
   "overrides": {
