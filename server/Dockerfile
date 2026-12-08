@@ -1,4 +1,4 @@
-FROM node:20-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
 
 # Install deps
@@ -11,7 +11,7 @@ COPY supabase ./supabase
 
 RUN cd server && npm run build
 
-FROM node:20-alpine AS runner
+FROM node:24-alpine AS runner
 WORKDIR /app
 
 COPY --chown=node:node server/package.json server/package-lock.json ./server/
