@@ -1371,7 +1371,7 @@ paths:
               $ref: '#/components/schemas/ApproveQueryBody'
       responses:
         '200':
-          description: Query approved
+          description: Approval recorded. The query remains pending until the team quota is met.
           content:
             application/json:
               schema:
@@ -1380,6 +1380,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -1402,7 +1406,7 @@ paths:
               $ref: '#/components/schemas/RejectQueryBody'
       responses:
         '200':
-          description: Query rejected
+          description: Revision rejected and query returned to draft.
           content:
             application/json:
               schema:
@@ -1411,6 +1415,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalServerError'
 

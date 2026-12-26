@@ -218,6 +218,14 @@ const folders: FoldersRepo = {
   },
 };
 
+function requireReviewSuccess(data: unknown): void {
+  if (data && typeof data === 'object') {
+    if ('success' in data && data.success === true) return;
+    if ('error' in data && typeof data.error === 'string') throw new Error(data.error);
+  }
+  throw new Error('Review could not be confirmed');
+}
+
 const queries: QueriesRepo = {
   async getById(id: UUID) {
     const { data, error } = await supabase
@@ -306,7 +314,7 @@ const queries: QueriesRepo = {
     return { id: data };
   },
   async approve(id, historyId) {
-    const { error } = await supabase.rpc('approve_query_with_quota', {
+    const { data, error } = await supabase.rpc('approve_query_with_quota', {
       _query_id: id,
       _query_history_id: historyId,
       _approver_user_id: await supabase.auth.getUser().then(({ data: { user } }) => {
@@ -315,9 +323,10 @@ const queries: QueriesRepo = {
       }),
     });
     if (error) throw error;
+    requireReviewSuccess(data);
   },
   async reject(id, historyId, _reason) {
-    const { error } = await supabase.rpc('reject_query_with_authorization', {
+    const { data, error } = await supabase.rpc('reject_query_with_authorization', {
       _query_id: id,
       _query_history_id: historyId,
       _rejecter_user_id: await supabase.auth.getUser().then(({ data: { user } }) => {
@@ -326,6 +335,7 @@ const queries: QueriesRepo = {
       }),
     });
     if (error) throw error;
+    requireReviewSuccess(data);
   },
   async getHistory(id: UUID) {
     const { data, error } = await supabase
