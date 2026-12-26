@@ -65,11 +65,34 @@ Visit **http://localhost:8080/setup** and follow the configuration wizard.
 ```bash
 git clone https://github.com/montrellcruse/quorum-sql.git
 cd quorum-sql
-docker compose up -d db server
+cp .env.example .env
+```
+
+Edit the private `.env` before starting Docker. Keep secrets out of `VITE_*` variables.
+
+- Set `VITE_DB_PROVIDER=rest` and `VITE_AUTH_PROVIDERS=local`. Set `VITE_ALLOWED_EMAIL_DOMAIN` to your own domain or leave it empty.
+- Supply `POSTGRES_PASSWORD`, `POSTGRES_DB` and `DATABASE_URL`. The URL inside Compose uses host `db` and the URL-encoded database password.
+- Set `SESSION_SECRET` to a strong random value of at least 32 characters. Keep it stable across restarts. Set `CORS_ORIGIN` to the exact frontend origin (locally `http://localhost:8080`). Containers run in production mode with secure cookies. Use HTTPS outside localhost.
+
+```bash
+docker compose up -d --build db server
 pnpm install && pnpm dev
 ```
 
-Open **http://localhost:8080** to access the application.
+Open **http://localhost:8080** to register or sign in. Startup applies migrations only.
+On upgrade, remove legacy `APPLY_SEED` and `ADMIN_*` settings from the service. Review existing credentials separately.
+
+#### Optional first local account
+
+To create the first account before exposing the API, run this **before** `docker compose up` on a new, empty, self-hosted PostgreSQL database. Supply `ADMIN_EMAIL`, `ADMIN_PASSWORD` and optionally `ADMIN_NAME` through a temporary shell environment or secret manager. Use at least eight characters with uppercase, lowercase, a digit and a special character, up to 72 UTF-8 bytes.
+
+```bash
+docker compose build server
+docker compose run --rm -e ADMIN_EMAIL -e ADMIN_PASSWORD -e ADMIN_NAME server node server/dist/migrate.js --bootstrap
+unset ADMIN_EMAIL ADMIN_PASSWORD ADMIN_NAME
+```
+
+This applies migrations and creates a normal local account with its personal workspace. If any account exists, the command skips creation and leaves credentials and roles unchanged. Use the normal startup command above afterward. The separate `--seed` flag is only for development or test fixtures with an explicit `NODE_ENV=development` or `NODE_ENV=test`.
 
 ## 🛠️ Deployment Options
 

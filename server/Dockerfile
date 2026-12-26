@@ -22,8 +22,7 @@ COPY --from=build --chown=node:node /app/server/dist ./server/dist
 COPY --from=build --chown=node:node /app/server/seed.sql ./server/seed.sql
 COPY --from=build --chown=node:node /app/supabase ./supabase
 
-ENV PORT=8787
+ENV NODE_ENV=production PORT=8787
 EXPOSE 8787
 
-ENV APPLY_SEED=true
-CMD ["sh", "-c", "node server/dist/migrate.js && if [ \"$APPLY_SEED\" = 'true' ]; then node server/dist/seed.js; fi && node server/dist/index.js"]
+CMD ["sh", "-c", "node server/dist/migrate.js && exec node server/dist/index.js"]
