@@ -6,8 +6,8 @@ import {
   DashboardNoWorkspaceState,
   DashboardSearch,
   DashboardSetupLoadingState,
-} from '@/pages/dashboard/DashboardSections';
-import { useDashboardPage } from '@/pages/dashboard/useDashboardPage';
+} from '@/components/dashboard/DashboardSections';
+import { useDashboardPage } from '@/components/dashboard/useDashboardPage';
 import { Button } from '@/components/ui/button';
 
 const Dashboard = () => {

@@ -21,7 +21,7 @@ export default defineConfig({
       ],
       exclude: [
         'src/lib/monacoSetup.ts',
-        'src/utils/teamUtils.ts',
+        'src/lib/teamUtils.ts',
         'src/**/*.test.ts',
       ],
       thresholds: {

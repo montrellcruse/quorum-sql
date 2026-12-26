@@ -9,8 +9,8 @@ import {
   TransferOwnershipCard,
   TransferOwnershipDialog,
   WorkspaceNameCard,
-} from '@/pages/team-admin/TeamAdminSections';
-import { useTeamAdmin } from '@/pages/team-admin/useTeamAdmin';
+} from '@/components/team-admin/TeamAdminSections';
+import { useTeamAdmin } from '@/components/team-admin/useTeamAdmin';
 
 const TeamAdmin = () => {
   const {

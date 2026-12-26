@@ -1,16 +1,10 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { User, Session } from '@supabase/supabase-js';
+import { useEffect, useRef, useState } from 'react';
+import type { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { restAuthAdapter } from '@/lib/auth/restAuthAdapter';
 import { getDbProviderType } from '@/lib/provider/env';
 import { isEmailAllowed, normalizeAllowedDomain } from '@/utils/email';
-
-interface AuthContextType {
-  user: User | null;
-  session: Session | null;
-  loading: boolean;
-  sessionScope: number;
-}
+import { AuthContext } from '@/lib/authContext';
 
 // Dev-only test accounts that bypass domain validation
 const DEV_TEST_EMAILS = ['admin@test.local', 'member@test.local'];
@@ -21,22 +15,6 @@ const isDevTestAccount = (email: string) => {
 
 // Get allowed email domain from environment variable (empty = no restriction)
 const ALLOWED_EMAIL_DOMAIN = normalizeAllowedDomain(import.meta.env.VITE_ALLOWED_EMAIL_DOMAIN || '');
-
-const AuthContext = createContext<AuthContextType>({
-  user: null,
-  session: null,
-  loading: true,
-  sessionScope: 0,
-});
-
-// eslint-disable-next-line react-refresh/only-export-components
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
-};
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);

@@ -5,8 +5,8 @@ import {
   QueryViewActionBar,
   QueryViewDialogs,
   QueryViewLoadingState,
-} from '@/pages/query-view/QueryViewSections';
-import { useQueryView } from '@/pages/query-view/useQueryView';
+} from '@/components/query-view/QueryViewSections';
+import { useQueryView } from '@/components/query-view/useQueryView';
 
 const QueryView = () => {
   const {

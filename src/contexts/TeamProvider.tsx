@@ -1,37 +1,8 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/lib/authContext';
 import { getDbAdapter } from '@/lib/provider';
-
-interface Team {
-  id: string;
-  name: string;
-  role: 'admin' | 'member';
-  isPersonal?: boolean;
-}
-
-interface TeamContextType {
-  activeTeam: Team | null;
-  userTeams: Team[];
-  setActiveTeam: (team: Team) => void;
-  refreshTeams: () => Promise<void>;
-  loading: boolean;
-  error: Error | null;
-  sessionScope: number;
-}
-
-const TeamContext = createContext<TeamContextType>({
-  activeTeam: null,
-  userTeams: [],
-  setActiveTeam: () => {},
-  refreshTeams: async () => {},
-  loading: true,
-  error: null,
-  sessionScope: 0,
-});
-
-// eslint-disable-next-line react-refresh/only-export-components
-export const useTeam = () => useContext(TeamContext);
+import { TeamContext, type Team } from '@/lib/teamContext';
 
 export const TeamProvider = ({ children }: { children: ReactNode }) => {
   const { user, sessionScope } = useAuth();

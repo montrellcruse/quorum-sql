@@ -4,8 +4,8 @@ import {
   QueryEditFormCard,
   QueryEditLoadingState,
   QueryEditToolbar,
-} from '@/pages/query-edit/QueryEditSections';
-import { useQueryEditor } from '@/pages/query-edit/useQueryEditor';
+} from '@/components/query-edit/QueryEditSections';
+import { useQueryEditor } from '@/components/query-edit/useQueryEditor';
 
 const QueryEdit = () => {
   const {

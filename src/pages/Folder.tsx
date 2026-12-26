@@ -1,8 +1,8 @@
 import { useEffect, useState, useCallback, type KeyboardEvent } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { getDbAdapter } from '@/lib/provider';
-import { useAuth } from '@/contexts/AuthContext';
-import { useTeam } from '@/contexts/TeamContext';
+import { useAuth } from '@/lib/authContext';
+import { useTeam } from '@/lib/teamContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
