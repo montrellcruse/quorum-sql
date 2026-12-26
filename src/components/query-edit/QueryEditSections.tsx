@@ -1,4 +1,4 @@
-import Editor from '@monaco-editor/react';
+import { Editor } from '@/lib/monacoSetup';
 import { ArrowLeft, AlertTriangle, FolderInput, Save, Trash2 } from 'lucide-react';
 import type { QueryStatus, SqlQuery, FolderPath } from '@/lib/provider/types';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';

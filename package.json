@@ -48,7 +48,7 @@
     "turbo:lint": "turbo run lint",
     "turbo:test": "turbo run test",
     "turbo:typecheck": "turbo run typecheck",
-    "prepare": "husky install"
+    "prepare": "husky"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
@@ -85,7 +85,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.2.7",
-    "@vitejs/plugin-react-swc": "^4.3.2",
+    "@vitejs/plugin-react": "^6.4.0",
     "@vitest/coverage-v8": "^5.1.2",
     "@tailwindcss/postcss": "^4.3.5",
     "eslint": "^10.17.0",
@@ -104,7 +104,6 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0",
     "vite": "^8.4.4",
-    "vite-plugin-monaco-editor": "^1.1.0",
     "vitest": "^5.0.5"
   },
   "pnpm": {
