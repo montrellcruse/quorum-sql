@@ -34,7 +34,7 @@ export function CompleteStep({ config, onBack }: CompleteStepProps) {
   };
 
   const handleCopyDocker = async () => {
-    await navigator.clipboard.writeText("docker compose up -d");
+    await navigator.clipboard.writeText("docker compose up -d --build");
     setCopiedDocker(true);
     setTimeout(() => setCopiedDocker(false), 2000);
   };
@@ -126,31 +126,35 @@ export function CompleteStep({ config, onBack }: CompleteStepProps) {
         <div className="p-4 rounded-lg border bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800">
           <h3 className="font-medium mb-3 flex items-center gap-2">
             <Terminal className="w-4 h-4 text-blue-600" />
-            Docker Setup (One Command)
+            Docker Setup
           </h3>
           <ol className="space-y-3 text-sm">
             <li className="flex items-start gap-2">
               <span className="flex-shrink-0 w-5 h-5 rounded-full bg-blue-200 dark:bg-blue-800 flex items-center justify-center text-xs font-medium">1</span>
-              <span>Save the .env file to your project root</span>
+              <span>
+                Save .env in the project root. Fill in <code>POSTGRES_PASSWORD</code>,{" "}
+                <code>DATABASE_URL</code> and a stable <code>SESSION_SECRET</code> of at least
+                32 characters before starting Docker.
+              </span>
             </li>
             <li className="flex items-start gap-2">
               <span className="flex-shrink-0 w-5 h-5 rounded-full bg-blue-200 dark:bg-blue-800 flex items-center justify-center text-xs font-medium">2</span>
               <div className="flex-1">
                 <span>Start the database and server:</span>
                 <div className="flex items-center justify-between mt-2 p-2 rounded bg-slate-900 text-slate-50">
-                  <code className="text-sm">docker compose up -d</code>
+                  <code className="text-sm">docker compose up -d --build</code>
                   <Button variant="ghost" size="sm" onClick={handleCopyDocker} className="h-7 text-slate-400 hover:text-slate-50">
                     {copiedDocker ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                   </Button>
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Migrations and seed data apply automatically
+                  Migrations run automatically. Startup leaves accounts unchanged.
                 </p>
               </div>
             </li>
             <li className="flex items-start gap-2">
               <span className="flex-shrink-0 w-5 h-5 rounded-full bg-blue-200 dark:bg-blue-800 flex items-center justify-center text-xs font-medium">3</span>
-              <span>Run <code className="px-1 py-0.5 bg-muted rounded">npm run dev</code> and sign in</span>
+              <span>Run <code className="px-1 py-0.5 bg-muted rounded">npm run dev</code> and register or sign in</span>
             </li>
           </ol>
         </div>
@@ -238,18 +242,14 @@ function generateEnvContent(config: SetupConfig): string {
     lines.push("VITE_API_BASE_URL=http://localhost:8787");
     lines.push("");
     lines.push("# Docker Compose / Backend");
-    lines.push("POSTGRES_PASSWORD=change-this-password");
+    lines.push("# Supply private values before starting Docker. See README for first account setup.");
+    lines.push("POSTGRES_PASSWORD=");
     lines.push("POSTGRES_DB=sqlquerymanager");
-    lines.push("DATABASE_URL=postgres://postgres:change-this-password@db:5432/sqlquerymanager");
-    lines.push("");
-    lines.push("# Admin Account");
-    lines.push(`ADMIN_EMAIL=${config.adminEmail || "admin@example.com"}`);
-    lines.push(`ADMIN_NAME=${config.adminName || "Admin"}`);
-    if (config.adminPassword) {
-      lines.push(`ADMIN_PASSWORD=${config.adminPassword}`);
-    } else {
-      lines.push("# ADMIN_PASSWORD=admin123  # Default if not set");
-    }
+    lines.push("# Use the db service and a URL-encoded password");
+    lines.push("DATABASE_URL=");
+    lines.push("# Keep this random secret stable across restarts (at least 32 characters)");
+    lines.push("SESSION_SECRET=");
+    lines.push("CORS_ORIGIN=http://localhost:8080");
   }
 
   lines.push("");

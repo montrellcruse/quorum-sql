@@ -1,56 +1,43 @@
-import { createPool } from './db.js';
-import bcrypt from 'bcrypt';
+import type { Pool } from 'pg';
+import { createWithClient } from './lib/db-helpers.js';
+import { hashPassword } from './middleware/auth.js';
+import { RegisterBodySchema, type RegisterBody } from './schemas.js';
 
-const SALT_ROUNDS = 12;
+type SeedRequest = { kind: 'fixtures' } | { kind: 'bootstrap'; user: RegisterBody };
 
-async function seedAdminUser(pool: ReturnType<typeof createPool>) {
-  const adminEmail = process.env.ADMIN_EMAIL || 'admin@example.com';
-  const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
-  const adminName = process.env.ADMIN_NAME || 'Admin User';
-
-  // Hash the password
-  const hashedPassword = await bcrypt.hash(adminPassword, SALT_ROUNDS);
-
-  const client = await pool.connect();
-  try {
-    // Check if admin user exists
-    const { rows: existing } = await client.query(
-      'SELECT id FROM auth.users WHERE email = $1',
-      [adminEmail.toLowerCase()]
-    );
-
-    if (existing.length > 0) {
-      // Update existing admin password
-      await client.query(
-        'UPDATE auth.users SET encrypted_password = $1, full_name = $2 WHERE email = $3',
-        [hashedPassword, adminName, adminEmail.toLowerCase()]
-      );
-      console.log(`Updated admin user: ${adminEmail}`);
-    } else {
-      // Create new admin user
-      await client.query(
-        `INSERT INTO auth.users (id, email, full_name, encrypted_password)
-         VALUES (gen_random_uuid(), $1, $2, $3)`,
-        [adminEmail.toLowerCase(), adminName, hashedPassword]
-      );
-      console.log(`Created admin user: ${adminEmail}`);
+export function parseSeedRequest(args: string[], env: NodeJS.ProcessEnv): SeedRequest | undefined {
+  if (args.includes('--seed')) {
+    if (args.includes('--bootstrap') || !['development', 'test'].includes(env.NODE_ENV ?? '')) {
+      throw new Error('--seed is for development or test fixtures only and cannot accompany --bootstrap');
     }
-  } finally {
-    client.release();
+    return { kind: 'fixtures' };
   }
+  if (!args.includes('--bootstrap')) return;
+
+  const parsed = RegisterBodySchema.safeParse({
+    email: env.ADMIN_EMAIL?.trim().toLowerCase(),
+    password: env.ADMIN_PASSWORD,
+    fullName: env.ADMIN_NAME?.trim() || undefined,
+  });
+  if (!parsed.success || Buffer.byteLength(parsed.data.password, 'utf8') > 72) {
+    throw new Error('Bootstrap requires ADMIN_EMAIL and a valid registration password in ADMIN_PASSWORD (max 72 bytes)');
+  }
+  return { kind: 'bootstrap', user: parsed.data };
 }
 
-async function main() {
-  const pool = createPool();
-  try {
-    await seedAdminUser(pool);
-    console.log('Seed complete');
-  } finally {
-    await pool.end();
-  }
+export async function bootstrapFirstUser(pool: Pool, user: RegisterBody): Promise<boolean> {
+  const passwordHash = await hashPassword(user.password);
+  const fullName = user.fullName ?? null;
+  return createWithClient(pool)(null, async (client) => {
+    // Serialize the empty-table check with concurrent bootstraps and registrations.
+    await client.query('LOCK TABLE auth.users IN SHARE ROW EXCLUSIVE MODE');
+    const result = await client.query(
+      `INSERT INTO auth.users (id, email, full_name, encrypted_password, raw_user_meta_data)
+       SELECT gen_random_uuid(), $1, $2, $3, $4::jsonb
+       WHERE NOT EXISTS (SELECT 1 FROM auth.users)
+       ON CONFLICT DO NOTHING`,
+      [user.email, fullName, passwordHash, JSON.stringify(fullName ? { full_name: fullName } : {})],
+    );
+    return result.rowCount === 1;
+  });
 }
-
-main().catch((e) => {
-  console.error('Seed failed:', e);
-  process.exit(1);
-});

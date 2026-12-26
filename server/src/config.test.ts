@@ -342,19 +342,24 @@ describe('Config Module', () => {
       consoleSpy.mockRestore();
     });
 
-    it('exits in production without SESSION_SECRET', async () => {
-      process.env.NODE_ENV = 'production';
-      process.env.DATABASE_URL = 'postgresql://user:pass@localhost:5432/db';
-      delete process.env.SESSION_SECRET;
-
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-
-      await import('./config.js').catch(() => {});
-
-      expect(process.exit).toHaveBeenCalledWith(1);
-
-      consoleSpy.mockRestore();
-    });
+    it.each([undefined, '', 'short', ' '.repeat(32), '  ' + 'x'.repeat(30)])(
+      'rejects missing or invalid production SESSION_SECRET (case %#)',
+      async (secret) => {
+        process.env.NODE_ENV = 'production';
+        process.env.DATABASE_URL = 'postgresql://example.invalid/db';
+        if (secret === undefined) delete process.env.SESSION_SECRET;
+        else process.env.SESSION_SECRET = secret;
+        const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        vi.mocked(process.exit).mockImplementation(() => { throw new Error('exit'); });
+        try {
+          await expect(import('./config.js')).rejects.toThrow('exit');
+          expect(process.exit).toHaveBeenCalledWith(1);
+          expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('SESSION_SECRET'));
+        } finally {
+          consoleSpy.mockRestore();
+        }
+      },
+    );
 
     it('exits without database configuration', async () => {
       process.env.NODE_ENV = 'development';

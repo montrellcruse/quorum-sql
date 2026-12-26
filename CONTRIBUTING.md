@@ -23,9 +23,11 @@ Thank you for your interest in contributing! This document provides guidelines f
 
 ### Docker Setup
 
+Fill in the private Docker and REST settings from the [self-hosted quick start](README.md#option-2-docker-self-hosted) first. Startup runs migrations. Register in the app or follow the optional first account instructions before starting the API.
+
 ```bash
 # Start database and API server
-docker compose up -d db server
+docker compose up -d --build db server
 
 # Start frontend
 pnpm dev
