@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Pool, PoolClient } from 'pg';
 import { createPool } from './db.js';
+import { bootstrapFirstUser, parseSeedRequest } from './seed.js';
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -128,7 +129,7 @@ async function ensureAuthShim(pool: Pool) {
 }
 
 async function main() {
-  const seed = process.argv.includes('--seed');
+  const seed = parseSeedRequest(process.argv.slice(2), process.env);
   const pool = createPool();
   try {
     await ensureAuthShim(pool);
@@ -136,9 +137,16 @@ async function main() {
     console.log('Applying migrations from: supabase/migrations');
     const migrations = readSqlFiles(migrationsDir);
     await applyMigrations(pool, migrations);
-    if (seed) {
-      const seedPath = path.join(currentDir, '../seed.sql');
-      await applySeed(pool, seedPath);
+    if (seed?.kind === 'fixtures') {
+      await applySeed(pool, path.join(currentDir, '../seed.sql'));
+    } else if (seed?.kind === 'bootstrap') {
+      try {
+        const created = await bootstrapFirstUser(pool, seed.user);
+        console.log(created ? 'Created first local account' : 'Bootstrap skipped: accounts already exist');
+      } catch {
+        // Database errors can include account data.
+        throw new Error('Local account bootstrap failed');
+      }
     }
     console.log('Migrations complete');
   } finally {

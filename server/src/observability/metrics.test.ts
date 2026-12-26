@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import type { FastifyInstance } from 'fastify';
+import Fastify, { type FastifyInstance } from 'fastify';
 
 describe('Metrics Module', () => {
   beforeEach(async () => {
@@ -33,6 +33,39 @@ describe('Metrics Module', () => {
       // When metrics are disabled, no hooks should be registered
       expect(addHook).not.toHaveBeenCalled();
       expect(get).not.toHaveBeenCalled();
+    });
+
+    it('records the elapsed time of an injected Fastify request', async () => {
+      vi.doMock('../config.js', () => ({
+        observabilityConfig: { metricsEnabled: true, metricsAuthToken: null },
+      }));
+      const { setupMetrics } = await import('./metrics.js');
+      const app = Fastify();
+      try {
+        setupMetrics(app);
+        let elapsed: number | undefined;
+        app.addHook('onResponse', async (_req, reply) => {
+          elapsed ??= reply.elapsedTime;
+        });
+        app.get('/items/:id', async () => ({ ok: true }));
+
+        const response = await app.inject({ method: 'GET', url: '/items/42' });
+        expect(response.statusCode).toBe(200);
+        expect(elapsed).toBeGreaterThanOrEqual(0);
+        const missing = await app.inject({ method: 'GET', url: '/missing?search=private-text' });
+        expect(missing.statusCode).toBe(404);
+
+        const metrics = await app.inject({ method: 'GET', url: '/metrics' });
+        expect(metrics.statusCode).toBe(200);
+        const labels = '{method="GET",route="/items/:id",status_code="200"}';
+        expect(metrics.body).toContain(`http_request_duration_ms_count${labels} 1\n`);
+        expect(metrics.body).toContain(`http_request_duration_ms_sum${labels} ${elapsed}\n`);
+        expect(metrics.body).toContain('route="unmatched",status_code="404"');
+        expect(metrics.body).not.toContain('/missing');
+        expect(metrics.body).not.toContain('private-text');
+      } finally {
+        await app.close();
+      }
     });
 
     it('rejects requests that only provide token in query string', async () => {

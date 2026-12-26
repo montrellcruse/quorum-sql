@@ -9,7 +9,6 @@ echo
 # Colors for output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
 # Check for .env file
@@ -18,44 +17,16 @@ if [ ! -f .env ]; then
   echo
   echo "Please complete the setup wizard first:"
   echo "  1. Run: npm run dev"
-  echo "  2. Open: http://localhost:5173/setup"
-  echo "  3. Download the .env file and save it to the project root"
+  echo "  2. Open: http://localhost:8080/setup"
+  echo "  3. Save .env in the project root and fill in the private values per README.md"
   echo
   exit 1
 fi
 
 echo -e "${GREEN}Found .env file${NC}"
 
-# Source .env for validation (handles export and non-export formats)
-set -a
-source .env
-set +a
-
-# Validate required variables
-missing_vars=0
-
-if [ -z "$POSTGRES_PASSWORD" ]; then
-  echo -e "${RED}ERROR: POSTGRES_PASSWORD not set in .env${NC}"
-  missing_vars=1
-fi
-
-if [ -z "$DATABASE_URL" ]; then
-  echo -e "${RED}ERROR: DATABASE_URL not set in .env${NC}"
-  missing_vars=1
-fi
-
-if [ -z "$POSTGRES_DB" ]; then
-  echo -e "${YELLOW}WARNING: POSTGRES_DB not set, using default 'postgres'${NC}"
-fi
-
-if [ "$missing_vars" -eq 1 ]; then
-  echo
-  echo "Please ensure your .env file contains all required variables."
-  exit 1
-fi
-
-echo -e "${GREEN}Environment variables validated${NC}"
-echo
+# Validate required Compose settings without executing .env or printing its contents.
+docker compose config --quiet
 
 # Check if Docker is running
 if ! docker info > /dev/null 2>&1; then
@@ -112,11 +83,12 @@ echo "Checking server startup..."
 sleep 3
 
 # Check if server is responding
-if curl -s http://localhost:8787/health > /dev/null 2>&1; then
+if curl -fsS --retry 5 --retry-connrefused --retry-delay 2 http://localhost:8787/health > /dev/null; then
   echo -e "${GREEN}Server is running!${NC}"
 else
-  echo -e "${YELLOW}Server may still be starting...${NC}"
+  echo -e "${RED}Server health check failed. Verify SESSION_SECRET and database settings.${NC}"
   echo "Check logs with: docker compose logs server"
+  exit 1
 fi
 
 echo
@@ -127,12 +99,11 @@ echo
 echo "Services running:"
 echo "  - PostgreSQL:  localhost:5432"
 echo "  - REST API:    localhost:8787"
-echo "  - DB Admin:    localhost:8080 (Adminer)"
 echo
 echo "Next steps:"
 echo "  1. Run: npm run dev"
-echo "  2. Open: http://localhost:5173"
-echo "  3. Sign in with: admin@example.com"
+echo "  2. Open: http://localhost:8080"
+echo "  3. Register or sign in with your local account."
 echo
 echo "Useful commands:"
 echo "  - View logs:    docker compose logs -f"

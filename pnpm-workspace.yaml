@@ -1,0 +1,4 @@
+# pnpm 11+ reads overrides here. Keep server/ installed separately.
+packages: ['.']
+overrides:
+  dompurify: 3.5.2

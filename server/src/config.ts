@@ -17,7 +17,9 @@ const envSchema = z.object({
   PGPOOL_CONN_TIMEOUT_MS: z.string().default('2000').transform(Number),
   
   // Security - required in production
-  SESSION_SECRET: z.string().min(32, 'SESSION_SECRET must be at least 32 characters'),
+  SESSION_SECRET: z.string().refine(value => value.trim().length >= 32, {
+    message: 'SESSION_SECRET must be at least 32 characters excluding surrounding whitespace',
+  }),
   
   // CORS
   CORS_ORIGIN: z.string().default(''),
