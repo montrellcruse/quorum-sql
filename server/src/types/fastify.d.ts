@@ -25,8 +25,4 @@ declare module 'fastify' {
     teamRoleCache?: Map<string, string | null>;
     requestId?: string;
   }
-
-  interface FastifyReply {
-    getResponseTime(): number;
-  }
 }

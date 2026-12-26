@@ -25,8 +25,8 @@ export function setupMetrics(fastify: FastifyInstance) {
   if (!observabilityConfig.metricsEnabled) return;
 
   fastify.addHook('onResponse', (req, reply, done) => {
-    const route = req.routeOptions?.url || req.url;
-    const duration = reply.getResponseTime();
+    const route = req.routeOptions?.url || 'unmatched';
+    const duration = reply.elapsedTime;
     httpRequestDuration.observe(
       {
         method: req.method,
