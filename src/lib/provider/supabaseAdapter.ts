@@ -1,3 +1,4 @@
+import { requireDraftOutcome } from './draftAction';
 import { supabase } from '@/integrations/supabase/client';
 import type { TablesInsert, TablesUpdate, QueryWithTeam } from '@/integrations/supabase/types';
 import type {
@@ -217,6 +218,14 @@ const folders: FoldersRepo = {
   },
 };
 
+function requireReviewSuccess(data: unknown): void {
+  if (data && typeof data === 'object') {
+    if ('success' in data && data.success === true) return;
+    if ('error' in data && typeof data.error === 'string') throw new Error(data.error);
+  }
+  throw new Error('Review could not be confirmed');
+}
+
 const queries: QueriesRepo = {
   async getById(id: UUID) {
     const { data, error } = await supabase
@@ -273,6 +282,15 @@ const queries: QueriesRepo = {
       .eq('id', id);
     if (error) throw error;
   },
+  async changeDraft(id, action) {
+    const { data, error } = await supabase.rpc('change_query_draft', {
+      _query_id: id,
+      _action: action.action,
+      _history_id: action.action === 'revert' ? action.historyId : null,
+    });
+    if (error) throw error;
+    return requireDraftOutcome(action, data);
+  },
   async submitDraftForApproval(id, { edits, changeReason }) {
     const { error } = await supabase.rpc('submit_query_draft_for_approval', {
       _query_id: id,
@@ -296,7 +314,7 @@ const queries: QueriesRepo = {
     return { id: data };
   },
   async approve(id, historyId) {
-    const { error } = await supabase.rpc('approve_query_with_quota', {
+    const { data, error } = await supabase.rpc('approve_query_with_quota', {
       _query_id: id,
       _query_history_id: historyId,
       _approver_user_id: await supabase.auth.getUser().then(({ data: { user } }) => {
@@ -305,9 +323,10 @@ const queries: QueriesRepo = {
       }),
     });
     if (error) throw error;
+    requireReviewSuccess(data);
   },
   async reject(id, historyId, _reason) {
-    const { error } = await supabase.rpc('reject_query_with_authorization', {
+    const { data, error } = await supabase.rpc('reject_query_with_authorization', {
       _query_id: id,
       _query_history_id: historyId,
       _rejecter_user_id: await supabase.auth.getUser().then(({ data: { user } }) => {
@@ -316,6 +335,7 @@ const queries: QueriesRepo = {
       }),
     });
     if (error) throw error;
+    requireReviewSuccess(data);
   },
   async getHistory(id: UUID) {
     const { data, error } = await supabase

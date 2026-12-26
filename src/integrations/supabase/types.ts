@@ -410,6 +410,14 @@ export type Database = {
         }
         Returns: Json
       }
+      change_query_draft: {
+        Args: {
+          _query_id: string
+          _action: string
+          _history_id?: string | null
+        }
+        Returns: string
+      }
       create_query_for_approval: {
         Args: {
           _folder_id: string

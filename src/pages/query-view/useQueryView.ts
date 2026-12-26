@@ -255,11 +255,7 @@ export function useQueryView() {
 
     setReverting(true);
     try {
-      await adapter.queries.update(id, {
-        sql_content: selectedHistory.sql_content,
-        status: 'draft',
-        last_modified_by_email: user.email,
-      });
+      await adapter.queries.changeDraft(id, { action: 'revert', historyId: selectedHistory.id });
 
       toast({
         title: 'Success',

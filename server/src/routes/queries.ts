@@ -2,9 +2,11 @@ import type { FastifyInstance } from 'fastify';
 
 import { requireAuthenticatedUser, requireTeamMember, isValidUUID } from '../middleware/auth.js';
 import {
+  ChangeDraftBodySchema,
   CreateQueryBodySchema,
   PaginationQuerySchema,
   UpdateQueryBodySchema,
+  type ChangeDraftBody,
   type CreateQueryBody,
   type IdParams,
   type TeamIdQuery,
@@ -145,6 +147,34 @@ export default async function queryRoutes(fastify: FastifyInstance) {
       const { rows } = await client.query(sql, params);
       return rows[0];
     });
+  });
+
+  fastify.post<{ Params: IdParams; Body: ChangeDraftBody }>('/queries/:id/draft', async (req, reply) => {
+    const sess = req.user;
+    if (!sess) return reply.code(401).send({ error: 'Unauthorized' });
+    const { id } = req.params;
+    if (!isValidUUID(id)) return reply.code(400).send({ error: 'Invalid query ID' });
+
+    const parsed = ChangeDraftBodySchema.safeParse(req.body);
+    if (!parsed.success) return reply.code(400).send({ error: 'Invalid draft action' });
+    const { action } = parsed.data;
+    const historyId = parsed.data.action === 'revert' ? parsed.data.historyId : null;
+
+    try {
+      return await fastify.withClient(sess.id, async (client) => {
+        const { rows } = await client.query<{ outcome: string }>(
+          'select public.change_query_draft($1, $2, $3) as outcome',
+          [id, action, historyId],
+        );
+        return rows[0];
+      });
+    } catch (error) {
+      const code = (error as { code?: string })?.code;
+      if (code === 'P0002') return reply.code(404).send({ error: 'Query or approved version not found' });
+      if (code === '42501') return reply.code(403).send({ error: 'Draft action not allowed' });
+      if (code === '22023') return reply.code(409).send({ error: (error as Error).message });
+      throw error;
+    }
   });
 
   fastify.patch<{ Params: IdParams; Body: UpdateQueryBody }>('/queries/:id', async (req, reply) => {
