@@ -1,3 +1,4 @@
+import { requireDraftOutcome } from './draftAction';
 import { supabase } from '@/integrations/supabase/client';
 import type { TablesInsert, TablesUpdate, QueryWithTeam } from '@/integrations/supabase/types';
 import type {
@@ -272,6 +273,15 @@ const queries: QueriesRepo = {
       .delete()
       .eq('id', id);
     if (error) throw error;
+  },
+  async changeDraft(id, action) {
+    const { data, error } = await supabase.rpc('change_query_draft', {
+      _query_id: id,
+      _action: action.action,
+      _history_id: action.action === 'revert' ? action.historyId : null,
+    });
+    if (error) throw error;
+    return requireDraftOutcome(action, data);
   },
   async submitDraftForApproval(id, { edits, changeReason }) {
     const { error } = await supabase.rpc('submit_query_draft_for_approval', {

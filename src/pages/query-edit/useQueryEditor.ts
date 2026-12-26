@@ -10,7 +10,7 @@ import { getErrorMessage } from '@/utils/errors';
 import type { QueryStatus, SqlQuery } from '@/lib/provider/types';
 import { useDbProvider } from '@/hooks/useDbProvider';
 import { queryKeys } from '@/hooks/queryKeys';
-import { useQueryById, useQueryHistory } from '@/hooks/useQueries';
+import { useQueryById } from '@/hooks/useQueries';
 import { useTeamFolderPaths } from '@/hooks/useTeamFolders';
 
 export function useQueryEditor() {
@@ -38,9 +38,6 @@ export function useQueryEditor() {
   const queryId = isNewQuery ? undefined : id;
 
   const queryByIdQuery = useQueryById(queryId, {
-    enabled: Boolean(user && queryId),
-  });
-  const queryHistoryQuery = useQueryHistory(queryId, {
     enabled: Boolean(user && queryId),
   });
   const folderPathsQuery = useTeamFolderPaths(activeTeam?.id, {
@@ -191,7 +188,7 @@ export function useQueryEditor() {
       if (!id) {
         throw new Error('Missing query ID');
       }
-      await adapter.queries.update(id, { status: 'draft' });
+      await adapter.queries.changeDraft(id, { action: 'start' });
     },
   });
 
@@ -201,20 +198,7 @@ export function useQueryEditor() {
         throw new Error('Missing query ID');
       }
 
-      const history = queryHistoryQuery.data ?? (await queryHistoryQuery.refetch()).data ?? [];
-      const approvedHistory = history.find((entry) => entry.status === 'approved');
-
-      if (approvedHistory) {
-        await adapter.queries.update(id, {
-          sql_content: approvedHistory.sql_content,
-          status: 'approved',
-          last_modified_by_email: approvedHistory.modified_by_email,
-        });
-        return { revertedToApproved: true };
-      }
-
-      await adapter.queries.remove(id);
-      return { revertedToApproved: false };
+      return adapter.queries.changeDraft(id, { action: 'discard' });
     },
   });
 
@@ -319,7 +303,8 @@ export function useQueryEditor() {
   const handleDiscardDraft = async () => {
     try {
       const result = await discardDraftMutation.mutateAsync();
-      if (result.revertedToApproved && id) {
+      if (result === 'approved' && id) {
+        await queryClient.invalidateQueries({ queryKey: queryKeys.queries.detail(id) });
         toast({
           title: 'Success',
           description: 'Draft discarded and reverted to last approved version',
