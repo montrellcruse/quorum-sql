@@ -7,8 +7,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth } from '@/contexts/AuthContext';
-import { checkUserTeamMembership, checkPendingInvitations } from '@/utils/teamUtils';
+import { useAuth } from '@/lib/authContext';
+import { checkUserTeamMembership, checkPendingInvitations } from '@/lib/teamUtils';
 import { getErrorMessage } from '@/utils/errors';
 import { isEmailAllowed, normalizeAllowedDomain } from '@/utils/email';
 

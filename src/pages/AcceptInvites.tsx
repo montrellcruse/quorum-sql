@@ -1,14 +1,14 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
-import { useAuth } from '@/contexts/AuthContext';
-import { useTeam } from '@/contexts/TeamContext';
+import { useAuth } from '@/lib/authContext';
+import { useTeam } from '@/lib/teamContext';
 import { useDbProvider } from '@/hooks/useDbProvider';
 import { queryKeys } from '@/hooks/queryKeys';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { checkUserTeamMembership } from '@/utils/teamUtils';
+import { checkUserTeamMembership } from '@/lib/teamUtils';
 import { getErrorMessage } from '@/utils/errors';
 import { ArrowLeft } from 'lucide-react';
 import type { TeamInvitation } from '@/lib/provider/types';

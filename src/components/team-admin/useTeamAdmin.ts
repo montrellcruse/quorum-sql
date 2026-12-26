@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { useAuth } from '@/contexts/AuthContext';
-import { useTeam } from '@/contexts/TeamContext';
+import { useAuth } from '@/lib/authContext';
+import { useTeam } from '@/lib/teamContext';
 import { useToast } from '@/hooks/use-toast';
 import { emailSchema } from '@/lib/validationSchemas';
 import { getErrorMessage } from '@/utils/errors';

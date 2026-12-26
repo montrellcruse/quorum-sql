@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useDbProvider } from '@/hooks/useDbProvider';
 import { queryKeys } from '@/hooks/queryKeys';
-import { checkPendingInvitationsCount, getPendingApprovalsCount } from '@/utils/teamUtils';
+import { checkPendingInvitationsCount, getPendingApprovalsCount } from '@/lib/teamUtils';
 import type { PendingApprovalQuery } from '@/lib/provider/types';
 
 interface PendingCountOptions {

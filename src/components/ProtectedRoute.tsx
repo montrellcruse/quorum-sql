@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Navigate, Outlet } from 'react-router';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/lib/authContext';
 
 interface ProtectedRouteProps {
   children?: ReactNode;

@@ -1,4 +1,4 @@
-import { useTeam } from '@/contexts/TeamContext';
+import { useTeam } from '@/lib/teamContext';
 import { useTeamMembers } from '@/hooks/useTeamMembers';
 
 export interface SoloUserContext {
