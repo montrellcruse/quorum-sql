@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.8.1](https://github.com/montrellcruse/quorum-sql/compare/quorum-sql-v1.8.0...quorum-sql-v1.8.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* keep peer review decisions consistent across REST and Supabase ([#447](https://github.com/montrellcruse/quorum-sql/issues/447)) ([909e478](https://github.com/montrellcruse/quorum-sql/commit/909e478916d54ba829903982c9867d9cc0327b3f))
+* manage query drafts through authorized version transitions ([#448](https://github.com/montrellcruse/quorum-sql/issues/448)) ([fc3ffa7](https://github.com/montrellcruse/quorum-sql/commit/fc3ffa75adce761fb68abd4872a94ec1db09b6d1))
+
 ## [1.8.0](https://github.com/montrellcruse/quorum-sql/compare/quorum-sql-v1.7.10...quorum-sql-v1.8.0) (2026-12-02)
 
 
