@@ -183,7 +183,11 @@ test('rolls back an existing draft when history fails and commits exactly one ve
         change_reason: 'Request a team review',
       },
     ]);
-    await expect(reviewerPage.getByRole('button', { name: 'Approve', exact: true })).toBeVisible();
+    await reviewerPage.getByRole('button', { name: 'Approve', exact: true }).click();
+    await expect(reviewerPage.getByText('Approved', { exact: true })).toBeVisible();
+    const approved = await readStoredDraft(persistedView, draft);
+    expect(approved.query).toMatchObject({ ...edits, status: 'approved' });
+    expect(approved.history).toEqual([{ ...reviewed.history[0], status: 'approved' }]);
   } finally {
     await reviewerContext.close();
     await database.close();
@@ -240,7 +244,11 @@ test('a new query leaves no partial draft when approval history fails', async ({
     expect(stored.history).toMatchObject([
       { sql_content: edits.sql_content, change_reason: reason, status: 'pending_approval' },
     ]);
-    await expect(reviewer.getByRole('button', { name: 'Approve', exact: true })).toBeVisible();
+    await reviewer.getByRole('button', { name: 'Reject', exact: true }).click();
+    await expect(reviewer.getByText('Draft', { exact: true })).toBeVisible();
+    const rejected = await readStoredDraft(page, { view, id: stored.query.id });
+    expect(rejected.query).toMatchObject({ ...edits, status: 'draft' });
+    expect(rejected.history).toEqual([{ ...stored.history[0], status: 'rejected' }]);
   } finally {
     await reviewerContext.close();
     await database.close();
