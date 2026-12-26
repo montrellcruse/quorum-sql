@@ -220,6 +220,12 @@ export const UpdateQueryBodySchema = z.object({
 });
 export type UpdateQueryBody = z.infer<typeof UpdateQueryBodySchema>;
 
+export const ChangeDraftBodySchema = z.union([
+  z.object({ action: z.enum(['start', 'discard']) }).strict(),
+  z.object({ action: z.literal('revert'), historyId: z.string().uuid() }).strict(),
+]);
+export type ChangeDraftBody = z.infer<typeof ChangeDraftBodySchema>;
+
 export const SubmitDraftBodySchema = z.object({
   edits: CreateQueryBodySchema.pick({ title: true, description: true, sql_content: true }).optional(),
   change_reason: z.string().refine(

@@ -16,6 +16,30 @@ import {
   type SubmitQueryBody,
 } from '../schemas.js';
 
+interface ReviewResult {
+  success: boolean;
+  error?: string;
+  code?: string;
+}
+
+async function reviewQuery(
+  fastify: FastifyInstance,
+  userId: string,
+  queryId: string,
+  historyId: string,
+  action: 'approve' | 'reject',
+): Promise<ReviewResult> {
+  const sql = action === 'approve'
+    ? 'select public.approve_query_with_quota($1::uuid, $2::uuid, $3::uuid) as result'
+    : 'select public.reject_query_with_authorization($1::uuid, $2::uuid, $3::uuid) as result';
+  return fastify.withClient(userId, async (client) => {
+    const { rows } = await client.query<{ result: ReviewResult }>(sql, [queryId, historyId, userId]);
+    const result = rows[0]?.result;
+    if (typeof result?.success !== 'boolean') throw new Error('Invalid review result');
+    return result;
+  });
+}
+
 // Check if error is a missing table (42P01 = undefined_table)
 function isMissingTable(err: unknown): boolean {
   return (err as { code?: string })?.code === '42P01';
@@ -252,19 +276,12 @@ export default async function approvalRoutes(fastify: FastifyInstance) {
     }
 
     const { historyId } = parsed.data;
-
-    return fastify.withClient(sess.id, async (client) => {
-      // Get approver email for the RPC call
-      const { rows: userRows } = await client.query(
-        'select email from auth.users where id = $1',
-        [sess.id],
-      );
-      const approverEmail = userRows[0]?.email;
-
-      await client.query('select public.approve_query_with_quota($1, $2, $3)', [historyId, sess.id, approverEmail]);
-      req.log.info({ queryId: id, historyId, userId: sess.auditUserId }, 'Query approved');
-      return { ok: true };
-    });
+    const result = await reviewQuery(fastify, sess.id, id, historyId, 'approve');
+    if (!result.success) {
+      return reply.code(result.code === 'forbidden' ? 403 : 409).send({ error: result.error });
+    }
+    req.log.info({ queryId: id, historyId, userId: sess.auditUserId }, 'Approval recorded');
+    return { ok: true };
   });
 
   fastify.post<{ Params: IdParams; Body: RejectQueryBody }>('/queries/:id/reject', async (req, reply) => {
@@ -281,13 +298,12 @@ export default async function approvalRoutes(fastify: FastifyInstance) {
       return reply.code(400).send({ error: parsed.error.issues[0]?.message || 'Invalid body' });
     }
 
-    const { historyId, reason = null } = parsed.data;
-
-    return fastify.withClient(sess.id, async (client) => {
-      // Pass rejecter user ID (not reason) as the function expects
-      await client.query('select public.reject_query_with_authorization($1, $2, $3)', [historyId, sess.id, reason]);
-      req.log.info({ queryId: id, historyId, userId: sess.auditUserId }, 'Query rejected');
-      return { ok: true };
-    });
+    const { historyId } = parsed.data;
+    const result = await reviewQuery(fastify, sess.id, id, historyId, 'reject');
+    if (!result.success) {
+      return reply.code(result.code === 'forbidden' ? 403 : 409).send({ error: result.error });
+    }
+    req.log.info({ queryId: id, historyId, userId: sess.auditUserId }, 'Query rejected');
+    return { ok: true };
   });
 }

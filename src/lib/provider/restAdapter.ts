@@ -19,6 +19,7 @@ import type {
   FolderQuery,
 } from './types';
 import { supabase } from '@/integrations/supabase/client';
+import { requireDraftOutcome } from './draftAction';
 import { getApiBaseUrl } from './env';
 import { http as sharedHttp } from '@/lib/http';
 
@@ -131,6 +132,13 @@ const queries: QueriesRepo = {
   },
   async remove(id) {
     await http<void>(baseUrl(`/queries/${id}`), { method: 'DELETE' });
+  },
+  async changeDraft(id, action) {
+    const result = await http<{ outcome: string }>(baseUrl(`/queries/${id}/draft`), {
+      method: 'POST',
+      body: JSON.stringify(action),
+    });
+    return requireDraftOutcome(action, result?.outcome);
   },
   async submitDraftForApproval(id, { edits, changeReason }) {
     await http<void>(baseUrl(`/queries/${id}/submit-draft`), {
