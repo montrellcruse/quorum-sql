@@ -127,6 +127,9 @@ export interface TeamInvitation {
   inviter_full_name?: string;
 }
 
+export type DraftAction = { action: 'start' | 'discard' } | { action: 'revert'; historyId: UUID };
+export type DraftOutcome = 'draft' | 'approved' | 'deleted';
+
 export interface DraftSubmission {
   edits?: Pick<SqlQuery, 'title' | 'description' | 'sql_content'>;
   changeReason?: string | null;
@@ -143,6 +146,7 @@ export interface QueriesRepo {
   create(input: Partial<SqlQuery> & { title: string; sql_content: string; team_id: UUID }): Promise<SqlQuery>;
   update(id: UUID, patch: Partial<SqlQuery>): Promise<void>;
   remove(id: UUID): Promise<void>;
+  changeDraft(id: UUID, action: DraftAction): Promise<DraftOutcome>;
   submitDraftForApproval(id: UUID, submission: DraftSubmission): Promise<void>;
   createForApproval(submission: NewQuerySubmission): Promise<{ id: UUID }>;
   approve(id: UUID, historyId: UUID): Promise<void>;

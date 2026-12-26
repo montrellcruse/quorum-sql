@@ -1221,6 +1221,70 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
+  /queries/{id}/draft:
+    post:
+      tags: [Queries]
+      summary: Start, revert or discard a draft
+      description: |
+        Start editing the approved version, or revert a selected approved revision into a draft.
+        Discard restores the last approved SQL and author. If there is no approved version,
+        only the owner or a team admin can discard the draft, which deletes the query.
+        Pending queries cannot be changed through this operation.
+      operationId: changeQueryDraft
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+        - supabaseBearer: []
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                  additionalProperties: false
+                  required: [action]
+                  properties:
+                    action:
+                      type: string
+                      enum: [start, discard]
+                - type: object
+                  additionalProperties: false
+                  required: [action, historyId]
+                  properties:
+                    action:
+                      type: string
+                      enum: [revert]
+                    historyId:
+                      type: string
+                      format: uuid
+      responses:
+        '200':
+          description: Draft action committed
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [outcome]
+                properties:
+                  outcome:
+                    type: string
+                    enum: [draft, approved, deleted]
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
   /queries/{id}/submit-draft:
     post:
       tags: [Approvals]
@@ -1307,7 +1371,7 @@ paths:
               $ref: '#/components/schemas/ApproveQueryBody'
       responses:
         '200':
-          description: Query approved
+          description: Approval recorded. The query remains pending until the team quota is met.
           content:
             application/json:
               schema:
@@ -1316,6 +1380,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -1338,7 +1406,7 @@ paths:
               $ref: '#/components/schemas/RejectQueryBody'
       responses:
         '200':
-          description: Query rejected
+          description: Revision rejected and query returned to draft.
           content:
             application/json:
               schema:
@@ -1347,6 +1415,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
