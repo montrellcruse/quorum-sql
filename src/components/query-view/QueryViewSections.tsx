@@ -1,4 +1,4 @@
-import Editor, { DiffEditor } from '@monaco-editor/react';
+import { Editor, DiffEditor } from '@/lib/monacoSetup';
 import {
   ArrowLeft,
   Check,
