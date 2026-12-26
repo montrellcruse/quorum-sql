@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.8.1](https://github.com/montrellcruse/quorum-sql/compare/quorum-sql-v1.8.0...quorum-sql-v1.8.1) (2026-12-26)
+
+
+### Self-hosted Docker upgrades
+
+Docker startup now runs migrations only ([#451](https://github.com/montrellcruse/quorum-sql/pull/451)). Before upgrading, remove `APPLY_SEED` and `ADMIN_*` from the service environment. Keep `SESSION_SECRET` stable and set `CORS_ORIGIN` to the frontend origin. For a new database, [follow the first-account setup](https://github.com/montrellcruse/quorum-sql/blob/quorum-sql-v1.8.1/README.md#optional-first-local-account) or register in the app.
+
+
+### Bug Fixes
+
+* keep peer review decisions consistent across REST and Supabase ([#447](https://github.com/montrellcruse/quorum-sql/issues/447)) ([909e478](https://github.com/montrellcruse/quorum-sql/commit/909e478916d54ba829903982c9867d9cc0327b3f))
+* manage query drafts through authorized version transitions ([#448](https://github.com/montrellcruse/quorum-sql/issues/448)) ([fc3ffa7](https://github.com/montrellcruse/quorum-sql/commit/fc3ffa75adce761fb68abd4872a94ec1db09b6d1))
+* pin DOMPurify to 3.5.2 for npm and pnpm ([#449](https://github.com/montrellcruse/quorum-sql/pull/449))
+* restore request duration metrics in Fastify 5 and group requests without a matching route under `unmatched` ([#450](https://github.com/montrellcruse/quorum-sql/pull/450))
+
 ## [1.8.0](https://github.com/montrellcruse/quorum-sql/compare/quorum-sql-v1.7.10...quorum-sql-v1.8.0) (2026-12-02)
 
 
