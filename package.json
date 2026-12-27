@@ -1,7 +1,7 @@
 {
   "name": "quorum-sql",
   "private": true,
-  "version": "1.8.1",
+  "version": "1.8.2",
   "description": "Team-based SQL query management with version control and approval workflows",
   "type": "module",
   "engines": {
