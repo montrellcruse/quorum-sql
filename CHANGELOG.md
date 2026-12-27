@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.2](https://github.com/montrellcruse/quorum-sql/compare/quorum-sql-v1.8.1...quorum-sql-v1.8.2) (2026-12-26)
+
+### Frontend
+
+* The SQL editor now loads only on query screens. Smaller editor bundles keep the initial page load lighter without removing SQL highlighting or version comparisons ([#454](https://github.com/montrellcruse/quorum-sql/pull/454)).
+* Reorganized page and shared imports to respect the frontend’s dependency rules ([#453](https://github.com/montrellcruse/quorum-sql/pull/453)).
+
 ## [1.8.1](https://github.com/montrellcruse/quorum-sql/compare/quorum-sql-v1.8.0...quorum-sql-v1.8.1) (2026-12-26)
 
 
